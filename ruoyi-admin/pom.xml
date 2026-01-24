@@ -61,6 +61,13 @@
             <artifactId>ruoyi-generator</artifactId>
         </dependency>
 
+        <!-- 算法模板管理模块 -->
+        <dependency>
+            <groupId>com.template</groupId>
+            <artifactId>template-manage</artifactId>
+            <version>1.0-SNAPSHOT</version>
+        </dependency>
+
     </dependencies>
 
     <build>

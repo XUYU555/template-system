@@ -25,4 +25,18 @@
 
     </dependencies>
 
+    <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <includes>
+                    <include>mapper/**/*Mapper.xml</include> <!-- 包含XML文件 -->
+                    <include>**/*.yml</include>
+                    <include>**/*.properties</include>
+                </includes>
+                <filtering>false</filtering> <!-- XML文件禁用过滤，避免SQL被篡改 -->
+            </resource>
+        </resources>
+    </build>
+
 </project>

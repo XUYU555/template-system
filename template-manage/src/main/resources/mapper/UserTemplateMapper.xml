@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.template.mapper.TemplateMapper">
+
+    <resultMap id="templateResult" type="com.template.domain.AlgorithmTemplate">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="templateName" column="template_name"/>
+        <result property="codeContent" column="code_content"/>
+        <result property="codeRemark" column="code_remark"/>
+        <result property="runDesc" column="run_desc"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="languageType" column="language_type"/>
+        <result property="tags" column="tags"/>
+        <result property="permissionType" column="permission_type"/>
+        <result property="createBy"   column="create_by"   />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy"   column="update_by"   />
+        <result property="updateTime" column="update_time" />
+        <result property="visitCount" column="visit_count"/>
+        <result property="isCollect" column="is_collect"/>
+    </resultMap>
+
+    <select id="selectTemplateByUserId" parameterType="java.lang.Long" resultMap="templateResult">
+        select t.id, t.user_id, t.template_name, t.code_content, t.code_remark, t.run_desc, t.category_id, t.language_type
+             , t.tags, t.permission_type, t.create_by, t.create_time, t.update_by, t.update_time, t.visit_count, t.is_collect
+        from sys_algorithm_template t where t.user_id = #{userId} order by t.update_time
+    </select>
+</mapper>
