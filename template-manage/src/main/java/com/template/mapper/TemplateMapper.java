@@ -1,6 +1,6 @@
 package com.template.mapper;
 
-import com.template.domain.AlgorithmTemplate;
+import com.template.domain.vo.TemplateVO;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -14,6 +14,6 @@ import java.util.List;
 @Mapper
 public interface TemplateMapper {
 
-    public List<AlgorithmTemplate> selectTemplateByUserId(Long userId);
+    public List<TemplateVO> selectTemplateByUserId(Long userId);
 
 }

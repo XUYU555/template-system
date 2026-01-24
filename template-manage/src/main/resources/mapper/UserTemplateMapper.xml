@@ -26,6 +26,6 @@
     <select id="selectTemplateByUserId" parameterType="java.lang.Long" resultMap="templateResult">
         select t.id, t.user_id, t.template_name, t.code_content, t.code_remark, t.run_desc, t.category_id, t.language_type
              , t.tags, t.permission_type, t.create_by, t.create_time, t.update_by, t.update_time, t.visit_count, t.is_collect
-        from sys_algorithm_template t where t.user_id = #{userId} order by t.update_time
+        from sys_algorithm_template t where t.user_id = #{userId}
     </select>
 </mapper>

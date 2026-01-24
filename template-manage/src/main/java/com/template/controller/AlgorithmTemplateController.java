@@ -25,7 +25,7 @@ public class AlgorithmTemplateController extends BaseController {
     private ITemplateService templateService;
 
     @PreAuthorize("@ss.hasPermi('template:user:list')")
-    @GetMapping(value = "/user/list")
+    @GetMapping(value = "/list")
     public TableDataInfo selectTemplateList(@RequestParam(name = "userId") Long userId) {
         startPage();
         List<TemplateVO> templateVOS = templateService.selectByUserId(userId);

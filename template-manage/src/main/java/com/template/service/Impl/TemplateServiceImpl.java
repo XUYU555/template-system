@@ -1,6 +1,5 @@
 package com.template.service.Impl;
 
-import com.template.domain.AlgorithmTemplate;
 import com.template.domain.vo.TemplateVO;
 import com.template.mapper.TemplateMapper;
 import com.template.service.ITemplateService;
@@ -25,7 +24,6 @@ public class TemplateServiceImpl implements ITemplateService {
 
     @Override
     public List<TemplateVO> selectByUserId(Long userId) {
-        List<AlgorithmTemplate> algorithmTemplates = templateMapper.selectTemplateByUserId(userId);
-        return TemplateVO.formatList(algorithmTemplates);
+        return templateMapper.selectTemplateByUserId(userId);
     }
 }
