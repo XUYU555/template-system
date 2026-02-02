@@ -2,6 +2,7 @@ package com.template.mapper;
 
 import com.template.domain.vo.TemplateVO;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -14,6 +15,11 @@ import java.util.List;
 @Mapper
 public interface TemplateMapper {
 
-    public List<TemplateVO> selectTemplateByUserId(Long userId);
+    List<TemplateVO> selectTemplateList(@Param(value = "userId") Long userId,
+                                        @Param(value = "isCollect") Integer isCollect,
+                                        @Param(value = "templateName") String templateName,
+                                        @Param(value = "categoryId") Integer categoryId);
+
+    void deleteTemplateById(Long templateId);
 
 }

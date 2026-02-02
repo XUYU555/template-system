@@ -1,5 +1,6 @@
 package com.template.service;
 
+import com.template.domain.vo.TemplateCategoryVO;
 import com.template.domain.vo.TemplateVO;
 
 import java.util.List;
@@ -13,5 +14,9 @@ import java.util.List;
 
 public interface ITemplateService {
 
-    public List<TemplateVO> selectByUserId(Long userId );
+    List<TemplateVO> selectTemplateList(Long userId, Integer isCollect, String templateName, Integer categoryId);
+
+    List<TemplateCategoryVO> selectCategoryList(Long categoryId);
+
+    int deleteTemplates(Long[] ids);
 }

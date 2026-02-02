@@ -1,8 +1,11 @@
 package com.template.controller;
 
 
+import com.ruoyi.common.annotation.Log;
 import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.enums.BusinessType;
 import com.template.domain.vo.TemplateVO;
 import com.template.service.ITemplateService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,10 +29,30 @@ public class AlgorithmTemplateController extends BaseController {
 
     @PreAuthorize("@ss.hasPermi('template:user:list')")
     @GetMapping(value = "/list")
-    public TableDataInfo selectTemplateList(@RequestParam(name = "userId") Long userId) {
+    public TableDataInfo getTemplateList(@RequestParam(name = "userId") Long userId,
+                                            @RequestParam(name = "isCollect", required = false) Integer isCollect,
+                                            @RequestParam(name = "templateName", required = false)  String templateName,
+                                            @RequestParam(name = "categoryId", required = false) Integer categoryId) {
         startPage();
-        List<TemplateVO> templateVOS = templateService.selectByUserId(userId);
+        List<TemplateVO> templateVOS = templateService.selectTemplateList(userId, isCollect, templateName, categoryId);
         return getDataTable(templateVOS);
+    }
+
+    @PreAuthorize("@ss.hasPermi('template:category:list')")
+    @GetMapping(value = "/category/{categoryId}")
+    public AjaxResult getCategoryList(@PathVariable Long categoryId) {
+        return success(templateService.selectCategoryList(categoryId));
+    }
+
+    @Log(title = "算法模板管理", businessType = BusinessType.DELETE)
+    @PreAuthorize("@ss.hasPermi('template:user:delete')")
+    @DeleteMapping(value = "/delete")
+    public AjaxResult delete(@RequestBody Long[] templateIds) {
+        if (templateIds == null || templateIds.length == 0) {
+            return AjaxResult.error("删除失败");
+        }
+        int rows = templateService.deleteTemplates(templateIds);
+        return rows > 0 ?success("删除成功") :AjaxResult.error("删除失败");
     }
 
 }

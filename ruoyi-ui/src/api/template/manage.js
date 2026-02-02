@@ -8,3 +8,18 @@ export function getListTemplate(params) {
     params: params,
   });
 }
+
+export function getAlgorthmCateGory(categoryId) {
+  return request({
+    url: "/template/category/" + categoryId,
+    method: "get",
+  });
+}
+
+export function deleteAlgorthmTemplate(templateIds) {
+  return request({
+    url: "/template/delete",
+    method: "delete",
+    data: templateIds,
+  });
+}

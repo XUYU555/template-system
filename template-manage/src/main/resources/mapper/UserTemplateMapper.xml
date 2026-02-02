@@ -23,9 +23,22 @@
         <result property="isCollect" column="is_collect"/>
     </resultMap>
 
-    <select id="selectTemplateByUserId" parameterType="java.lang.Long" resultMap="templateResult">
+    <select id="selectTemplateList" resultMap="templateResult">
         select t.id, t.user_id, t.template_name, t.code_content, t.code_remark, t.run_desc, t.category_id, t.language_type
              , t.tags, t.permission_type, t.create_by, t.create_time, t.update_by, t.update_time, t.visit_count, t.is_collect
         from sys_algorithm_template t where t.user_id = #{userId}
+        <if test="isCollect != null">
+            and t.is_collect = #{isCollect}
+        </if>
+        <if test="templateName != null">
+            and t.template_name like concat('%' ,#{templateName}, '%')
+        </if>
+        <if test="categoryId != null">
+            and t.category_id = #{categoryId}
+        </if>
     </select>
+
+    <delete id="deleteTemplateById" parameterType="java.lang.Long">
+        delete from sys_algorithm_template t where t.id = #{templateId}
+    </delete>
 </mapper>
