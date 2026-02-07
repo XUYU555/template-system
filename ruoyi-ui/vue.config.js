@@ -68,15 +68,7 @@ module.exports = {
       }),
       // 【原有已加，保留】monaco插件配置，按需加载语言和主题
       new MonacoWebpackPlugin({
-        languages: [
-          "javascript",
-          "css",
-          "html",
-          "json",
-          "sql",
-          "java",
-          "python",
-        ],
+        languages: ["javascript", "java", "python", "c++", "c", "sql"],
         themes: ["vs", "vs-dark", "hc-black"],
       }),
     ],

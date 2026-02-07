@@ -1,5 +1,7 @@
 package com.template.service;
 
+import com.template.domain.AlgorithmTemplate;
+import com.template.domain.dto.TemplateCreateDto;
 import com.template.domain.vo.TemplateCategoryVO;
 import com.template.domain.vo.TemplateVO;
 
@@ -19,4 +21,10 @@ public interface ITemplateService {
     List<TemplateCategoryVO> selectCategoryList(Long categoryId);
 
     int deleteTemplates(Long[] ids);
+
+    int addTemplate(TemplateCreateDto templateCreateDto);
+
+    int update(TemplateCreateDto templateCreateDto);
+
+    AlgorithmTemplate exist(Long templateId);
 }

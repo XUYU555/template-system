@@ -23,6 +23,10 @@
         <result property="isCollect" column="is_collect"/>
     </resultMap>
 
+    <select id="selectTemplateById" parameterType="java.lang.Long" resultMap="templateResult">
+        select * from sys_algorithm_template t where t.id = #{templateId}
+    </select>
+
     <select id="selectTemplateList" resultMap="templateResult">
         select t.id, t.user_id, t.template_name, t.code_content, t.code_remark, t.run_desc, t.category_id, t.language_type
              , t.tags, t.permission_type, t.create_by, t.create_time, t.update_by, t.update_time, t.visit_count, t.is_collect
@@ -41,4 +45,43 @@
     <delete id="deleteTemplateById" parameterType="java.lang.Long">
         delete from sys_algorithm_template t where t.id = #{templateId}
     </delete>
+
+    <insert id="insertTemplate" parameterType="com.template.domain.AlgorithmTemplate">
+        insert into sys_algorithm_template(
+        <if test="templateName != null">template_name,</if>
+        <if test="codeContent != null">code_content,</if>
+        <if test="codeRemark != null">code_remark,</if>
+        <if test="runDesc != null">run_desc,</if>
+        <if test="categoryId != null">category_id,</if>
+        <if test="languageType != null">language_type,</if>
+        <if test="tags != null">tags,</if>
+        <if test="permissionType != null">permission_type,</if>
+        <if test="visitCount != null">visit_count,</if>
+        <if test="isCollect != null">is_collect,</if>
+        <if test="userId != null">user_id,</if>
+        <if test="createBy != null">create_by,</if>
+        create_time
+        )
+        values(
+        <if test="templateName != null">#{templateName},</if>
+        <if test="codeContent != null">#{codeContent},</if>
+        <if test="codeRemark != null">#{codeRemark},</if>
+        <if test="runDesc != null">#{runDesc},</if>
+        <if test="categoryId != null">#{categoryId},</if>
+        <if test="languageType != null">#{languageType},</if>
+        <if test="tags != null">#{tags},</if>
+        <if test="permissionType != null">#{permissionType},</if>
+        <if test="visitCount != null">#{visitCount},</if>
+        <if test="isCollect != null">#{isCollect},</if>
+        <if test="userId != null">#{userId},</if>
+        <if test="createBy != null">#{createBy},</if>
+        sysdate()
+        )
+    </insert>
+
+    <update id="updateTemplate" parameterType="com.template.domain.AlgorithmTemplate">
+        update sys_algorithm_template set template_name=#{templateName}, code_content=#{codeContent}, code_remark=#{codeRemark},
+        run_desc=#{runDesc}, category_id=#{categoryId}, language_type=#{languageType}, tags=#{tags}, permission_type=#{permissionType},
+        is_collect=#{isCollect}, update_by=#{updateBy}, update_time=sysdate() where id=#{id}
+    </update>
 </mapper>

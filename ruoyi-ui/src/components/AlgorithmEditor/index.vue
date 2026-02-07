@@ -139,12 +139,10 @@ export default {
       // 支持的语言列表（与vue.config.js中languages对应）
       languageList: [
         { label: "JavaScript", value: "javascript" },
-        { label: "Vue", value: "vue" },
-        { label: "HTML", value: "html" },
-        { label: "CSS", value: "css" },
         { label: "Java", value: "java" },
         { label: "Python", value: "python" },
-        { label: "JSON", value: "json" },
+        { label: "C", value: "c" },
+        { label: "C++", value: "c++" },
         { label: "SQL", value: "sql" },
       ],
     };
@@ -185,6 +183,17 @@ export default {
     readOnly(newVal) {
       if (this.editor) {
         this.editor.updateOptions({ readOnly: newVal });
+      }
+    },
+    // 监听父组件传入的initLanguage变化，同步更新子组件语言
+    initLanguage(newVal) {
+      if (newVal !== this.language) {
+        this.language = newVal; // 更新语言选择器的选中值
+        // 如果编辑器已初始化，同步更新编辑器的语言
+        if (this.editor) {
+          monaco.editor.setModelLanguage(this.editor.getModel(), newVal);
+          if (this.autoFormat) this.handleFormat();
+        }
       }
     },
   },
@@ -236,6 +245,8 @@ export default {
      */
     handleLanguageChange() {
       monaco.editor.setModelLanguage(this.editor.getModel(), this.language);
+      // 子组件主动切换语言时，通知父组件更新对应值
+      this.$emit("update:initLanguage", this.language);
       if (this.autoFormat) this.handleFormat();
     },
 

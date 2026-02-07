@@ -1,5 +1,8 @@
 package com.template.service.Impl;
 
+import com.ruoyi.common.utils.SecurityUtils;
+import com.template.domain.AlgorithmTemplate;
+import com.template.domain.dto.TemplateCreateDto;
 import com.template.domain.vo.TemplateCategoryVO;
 import com.template.domain.vo.TemplateVO;
 import com.template.mapper.CategoryMapper;
@@ -47,5 +50,29 @@ public class TemplateServiceImpl implements ITemplateService {
             count++;
         }
         return count;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int addTemplate(TemplateCreateDto templateCreateDto) {
+        AlgorithmTemplate newTemplate = templateCreateDto.getTemplate();
+        newTemplate.setUserId(SecurityUtils.getUserId());
+        newTemplate.setVisitCount(0);
+        newTemplate.setCreateBy(SecurityUtils.getUsername());
+        return templateMapper.insertTemplate(newTemplate);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public int update(TemplateCreateDto templateCreateDto) {
+        AlgorithmTemplate template = templateCreateDto.getTemplate();
+        template.setId(templateCreateDto.getTemplateId());
+        template.setUpdateBy(SecurityUtils.getUsername());
+        return templateMapper.updateTemplate(template);
+    }
+
+    @Override
+    public AlgorithmTemplate exist(Long templateId) {
+        return templateMapper.selectTemplateById(templateId);
     }
 }

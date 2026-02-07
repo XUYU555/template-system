@@ -16,6 +16,7 @@
         <el-cascader
           v-model="selectedCategory"
           :props="categorys"
+          :show-all-levels="false"
           placeholder="请选择算法分类"
           clearable
         ></el-cascader>
@@ -65,12 +66,17 @@
     </el-row>
 
     <!-- 添加活修改对话框 -->
-    <el-dialog :title="title" :visible.sync="open" width="70%" append-to-body>
+    <el-dialog :title="title" :visible.sync="open" width="60%" append-to-body>
       <!-- 【改造】：添加el-row包裹el-col，修复栅格布局错乱，form加ref用于验证 -->
-      <el-form ref="templateForm" :model="insertForm" label-width="100px">
+      <el-form
+        ref="templateForm"
+        :rules="insertFormRules"
+        :model="insertForm"
+        label-width="110px"
+      >
         <el-row :gutter="15">
           <!-- 算法模板名称：占22列，留边距 -->
-          <el-col :span="10">
+          <el-col :span="12">
             <el-form-item label="算法模板名称" prop="templateName">
               <el-input
                 v-model="insertForm.templateName"
@@ -80,17 +86,25 @@
               />
             </el-form-item>
           </el-col>
-          <el-col :span="10">
+          <el-col :span="12">
             <el-form-item label="算法语言" prop="languageType">
-              <el-input
+              <el-select
                 v-model="insertForm.languageType"
-                controls-position="right"
+                clearable
                 placeholder="请选择代码语言"
-                style="width: 100%"
-              />
+                style="width: 70%"
+              >
+                <el-option
+                  v-for="item in languageTypes"
+                  :key="item.value"
+                  :label="item.label"
+                  :value="item.value"
+                >
+                </el-option>
+              </el-select>
             </el-form-item>
           </el-col>
-          <el-col :span="24">
+          <el-col :span="22">
             <el-form-item label="算法代码" prop="codeContent">
               <!-- Monaco编辑器 【改造】：1.加key确保对话框打开后重新渲染 2.微调height适配对话框 -->
               <MonacoEditor
@@ -98,15 +112,103 @@
                 v-model="insertForm.codeContent"
                 title="算法代码"
                 init-theme="dark"
-                :init-language="insertForm.languageType"
-                height="450px"
+                :initLanguage.sync="insertForm.languageType"
+                height="380px"
                 :read-only="false"
                 :auto-format="true"
               ></MonacoEditor>
             </el-form-item>
           </el-col>
+          <el-col :span="12">
+            <el-form-item label="代码备注" prop="codeRemark">
+              <el-input
+                v-model="insertForm.codeRemark"
+                type="textarea"
+                controls-position="right"
+                placeholder="请输入代码备注"
+                style="width: 100%"
+              ></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="运行环境描述" pror="runDesc">
+              <el-input
+                v-model="insertForm.runDesc"
+                type="textarea"
+                controls-position="right"
+                placeholder="请输入运行环境"
+                style="width: 100%"
+              ></el-input>
+            </el-form-item>
+          </el-col>
+          <el-col :span="12">
+            <el-form-item label="模板分类" prop="categoryId">
+              <el-cascader
+                v-model="insertForm.categoryId"
+                :props="categorys"
+                :show-all-levels="false"
+                placeholder="请选择算法分类"
+                clearable
+                style="width: 100%"
+              ></el-cascader>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="是否公开" prop="permissionType">
+              <el-switch
+                v-model="insertForm.permissionType"
+                active-color="#13ce66"
+                inactive-color="#ff4949"
+              >
+              </el-switch>
+            </el-form-item>
+          </el-col>
+          <el-col :span="6">
+            <el-form-item label="是否收藏" prop="isCollect">
+              <el-switch
+                v-model="insertForm.isCollect"
+                active-color="#13ce66"
+                inactive-color="#ff4949"
+              >
+              </el-switch>
+            </el-form-item>
+          </el-col>
+          <el-col :span="24">
+            <el-form-item label="添加模板标签" prop="tags">
+              <el-tag
+                :key="tag"
+                v-for="tag in insertForm.tags"
+                closable
+                :disable-transitions="false"
+                @close="handleClose(tag)"
+              >
+                {{ tag }}
+              </el-tag>
+              <el-input
+                class="input-new-tag"
+                v-if="inputVisible"
+                v-model="inputValue"
+                ref="saveTagInput"
+                size="small"
+                @keyup.enter.native="handleInputConfirm"
+                @blur="handleInputConfirm"
+              >
+              </el-input>
+              <el-button
+                v-else
+                class="button-new-tag"
+                size="small"
+                @click="showInput"
+                >+ 新标签</el-button
+              >
+            </el-form-item>
+          </el-col>
         </el-row>
       </el-form>
+      <div slot="footer" class="dialog-footer">
+        <el-button type="primary" @click="submitForm">确 定</el-button>
+        <el-button @click="cancel">取 消</el-button>
+      </div>
     </el-dialog>
 
     <!-- 数据表格 -->
@@ -286,6 +388,8 @@ import {
   getListTemplate,
   getAlgorthmCateGory,
   deleteAlgorthmTemplate,
+  addAlgorithmTemplate,
+  updateAlgorithmTemplate,
 } from "@/api/template/manage";
 
 export default {
@@ -301,6 +405,8 @@ export default {
   },
   data() {
     return {
+      // 控制插入或者修改模板 fals为修改 true为插入
+      editOrInsert: false,
       // 控制添加或修改对话框显示
       open: false,
       // 对话框标题
@@ -313,6 +419,10 @@ export default {
       tableData: [],
       // 总条数
       total: 0,
+      // 动态标签
+      inputVisible: false,
+      inputValue: "",
+      dynamicTags: [],
       // 分类数据
       // 查询参数（符合若依分页规范）
       queryParams: {
@@ -323,6 +433,32 @@ export default {
         isCollect: undefined, // 是否收藏
         categoryId: undefined, // 选择的分类id
       },
+      languageTypes: [
+        {
+          value: "Javascript",
+          label: "JavaScript(JS)",
+        },
+        {
+          value: "Java",
+          label: "Java",
+        },
+        {
+          value: "C",
+          label: "C",
+        },
+        {
+          value: "C++",
+          label: "C++",
+        },
+        {
+          value: "Python",
+          label: "Python",
+        },
+        {
+          value: "Sql",
+          label: "SQL",
+        },
+      ],
       selectedCategory: [],
       categorys: {
         lazy: true,
@@ -357,6 +493,7 @@ export default {
       },
       // 插入或修改表单
       insertForm: {
+        templateId: undefined,
         templateName: undefined,
         codeContent: undefined,
         codeRemark: undefined,
@@ -364,10 +501,29 @@ export default {
         categoryId: undefined,
         languageType: undefined,
         tags: [],
-        permissionType: undefined,
-        isCollect: undefined,
-        // 模板备注
-        remark: undefined,
+        permissionType: false,
+        isCollect: false,
+      },
+      insertFormRules: {
+        templateName: [
+          {
+            required: true,
+            message: "请输入模板名称",
+            trigger: "blur",
+          },
+        ],
+        codeContent: [
+          {
+            required: true,
+            message: "请输入代码",
+          },
+        ],
+        categoryId: [
+          {
+            required: true,
+            message: "请选择分类",
+          },
+        ],
       },
     };
   },
@@ -489,7 +645,125 @@ export default {
     handleAdd() {
       this.title = "添加模板";
       this.open = true;
+      this.editOrInsert = true;
+    },
+    // 动态标签方法
+    handleClose(tag) {
+      this.insertForm.tags.splice(this.insertForm.tags.indexOf(tag), 1);
+    },
+
+    showInput() {
+      this.inputVisible = true;
+      this.$nextTick((_) => {
+        this.$refs.saveTagInput.$refs.input.focus();
+      });
+    },
+
+    handleInputConfirm() {
+      let inputValue = this.inputValue;
+      if (inputValue) {
+        this.insertForm.tags.push(inputValue);
+      }
+      this.inputVisible = false;
+      this.inputValue = "";
+    },
+
+    // 添加表单插入或修改
+    async submitForm() {
+      if (this.editOrInsert) {
+        try {
+          // 原有接口调用逻辑不变
+          const result = await addAlgorithmTemplate(this.insertForm);
+          if (result.code == 200) {
+            this.$modal.msgSuccess("插入成功");
+            this.open = false;
+            this.getList();
+          } else {
+            // 接口返回正常，但code≠200（后端业务校验失败）
+            this.$modal.msgError(
+              "插入失败：" + (result.msg || "参数错误或业务校验失败！")
+            );
+          }
+        } catch (error) {
+          // 捕获所有异常：网络错误、后端500、接口抛异常、请求超时等
+          console.error("模板添加请求异常：", error); // 控制台打印错误，方便调试
+          // 用若依的modal提示错误，贴合项目规范（不要混用$message）
+          this.$modal.msgError(
+            error.message || "插入失败：系统未知错误，请反馈给管理员"
+          );
+        }
+      } else {
+        try {
+          const result = await updateAlgorithmTemplate(this.insertForm);
+          if (result.code == 200) {
+            this.$modal.msgSuccess("修改成功");
+            this.open = false;
+            this.getList();
+          } else {
+            this.$modal.msgError(
+              "插入失败：" + (result.msg || "参数错误或业务校验失败！")
+            );
+          }
+        } catch (error) {
+          console.error("模板修改请求异常：", error); // 控制台打印错误，方便调试
+          // 用若依的modal提示错误，贴合项目规范（不要混用$message）
+          this.$modal.msgError(
+            error.message || "修改失败：系统未知错误，请反馈给管理员"
+          );
+        }
+      }
+      this.cancel();
+    },
+    cancel() {
+      this.insertForm = {
+        templateName: undefined,
+        codeContent: undefined,
+        codeRemark: undefined,
+        runDesc: undefined,
+        categoryId: undefined,
+        languageType: undefined,
+        tags: [],
+        permissionType: false,
+        isCollect: false,
+      };
+      this.open = false;
+    },
+    handleEdit(row) {
+      this.insertForm = {
+        templateId: row.id,
+        templateName: row.templateName,
+        codeContent: row.codeContent,
+        codeRemark: row.codeRemark,
+        runDesc: row.runDesc,
+        categoryId: row.categoryId,
+        languageType: row.languageType,
+        tags: row.tags.split(","),
+        permissionType: row.permissionType == "private" ? false : true,
+        isCollect: row.isCollect == 1 ? true : false,
+      };
+      console.log(this.insertForm);
+      this.open = true;
+      this.editOrInsert = false;
     },
   },
 };
 </script>
+
+<style scoped>
+.el-tag + .el-tag {
+  margin-left: 5px;
+  margin-top: 2px;
+}
+.input-new-tag {
+  width: 90px;
+  margin-left: 10px;
+  vertical-align: bottom;
+}
+.button-new-tag {
+  margin-left: 10px;
+  height: 32px;
+  line-height: 30px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+</style>

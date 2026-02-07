@@ -23,3 +23,19 @@ export function deleteAlgorthmTemplate(templateIds) {
     data: templateIds,
   });
 }
+
+export function addAlgorithmTemplate(template) {
+  return request({
+    url: "/template/add",
+    method: "post",
+    data: template,
+  });
+}
+
+export function updateAlgorithmTemplate(template) {
+  return request({
+    url: "/template/update",
+    method: "put",
+    data: template,
+  });
+}
