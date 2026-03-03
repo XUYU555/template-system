@@ -16,4 +16,5 @@ public class TemplateCategoryVO {
 
     private String category_name;
 
+
 }
